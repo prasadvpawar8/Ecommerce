@@ -1,0 +1,47 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * CodeIgniter spark
+ *
+ * The spark script is the command-line interface for CodeIgniter 4.
+ * It allows you to run commands from the command line.
+ */
+
+define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
+
+require_once FCPATH . 'system/Config/BaseConfig.php';
+
+// Load environment variables
+if (file_exists(FCPATH . '.env')) {
+    require_once FCPATH . '.env';
+}
+
+$pathsConfig = FCPATH . 'app/Config/Paths.php';
+
+if (!file_exists($pathsConfig)) {
+    fwrite(STDERR, "Error: Unable to locate Paths config file.\n");
+    exit(1);
+}
+
+require_once $pathsConfig;
+
+$paths = new Config\Paths();
+
+define('ROOTPATH', $paths->rootPath);
+define('SYSTEMPATH', $paths->systemPath);
+define('APPPATH', $paths->appPath);
+define('WRITEPATH', $paths->writePath);
+define('ENVIRONMENT', getenv('CI_ENVIRONMENT') ?: 'development');
+
+define('APP_NAMESPACE', 'App');
+
+// Ensure the current directory is in the include path
+set_include_path(get_include_path() . PATH_SEPARATOR . APPPATH);
+
+// Bootstrap the framework
+require_once SYSTEMPATH . 'bootstrap.php';
+
+// Now run the spark commands
+$spark = new \CodeIgniter\CLI\Console();
+$spark->run($argv ?? []);
